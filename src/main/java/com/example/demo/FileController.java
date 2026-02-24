@@ -34,11 +34,11 @@ public class FileController {
         // 디코딩된 경로로 파일 객체 생성
         File target = new File(baseDir, decodedPath).getCanonicalFile();
 
+        // 예외 상황 처리 
         // 보안 체크
         if (!target.getAbsolutePath().startsWith(baseDirPath)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied.");
         }
-
         if (!target.exists()) {
             return ResponseEntity.notFound().build();
         }
@@ -47,9 +47,10 @@ public class FileController {
             return renderDirectoryListing(decodedPath, target);
         }
 
-        String contentType = Files.probeContentType(target.toPath());
+        // String contentType = Files.probeContentType(target.toPath());
+        String contentType = MediaTypeFactory.getMediaType(target.getName()).map(MediaType::toString).orElse(MediaType.APPLICATION_OCTET_STREAM_VALUE);
         return ResponseEntity.ok()
-                .contentType(contentType != null ? MediaType.parseMediaType(contentType) : MediaType.APPLICATION_OCTET_STREAM)
+                .contentType(MediaType.parseMediaType(contentType))
                 .body(new FileSystemResource(target));
     }
 
